@@ -1,7 +1,7 @@
 ---
 title: "Compressed Bundle Status Reporting for Bundle Protocol Version 7"
 abbrev: "Compressed Bundle Status Reporting"
-docname: draft-flentge-dtn-compressed-status-reporting-00
+docname: draft-flentge-dtn-compressed-status-reporting-01
 category: std
 submissiontype: IETF
 consensus: true
@@ -35,9 +35,9 @@ normative:
         ins: F. Flentge
         name: Felix Flentge
         org: European Space Agency
-    date: 2026-10-06
+    date: 2026-11-26
     seriesinfo:
-      Internet-Draft: "draft-flentge-dtn-bundle-sequence-identification-00"
+      Internet-Draft: "draft-flentge-dtn-bundle-sequence-identification-01"
 
 informative:
   RFC7942:
@@ -59,9 +59,9 @@ informative:
         ins: F. Flentge
         name: Felix Flentge
         org: European Space Agency
-    date: 2026-10-06
+    date: 2026-11-26
     seriesinfo:
-      Internet-Draft: "draft-flentge-dtn-bpv7-custody-transfer-00"
+      Internet-Draft: "draft-flentge-dtn-bpv7-custody-transfer-01"
 
 --- abstract
 
@@ -91,17 +91,18 @@ This document depends on the sequence-identification framework in
 
 {::boilerplate BCP14}
 
-Block Source Administrative Endpoint ID (AEID): An endpoint ID of the
-administrative element of the BP agent that assigns a Bundle Sequence
-Number and inserts the corresponding Compressed Reporting Extension
-Block.
+Bundle Sequence Endpoint ID (BSEID) : An endpoint ID of a singleton
+endpoint in which the bundle node that assigns a Bundle Sequence Number
+is registered. When reporting signals are to be sent to the BSEID
+itself, the BSEID is an EID of the bundle node's administrative
+endpoint.
 
 Compressed Reporting Signal (CRS): An administrative record sent to a
 report-to endpoint to provide bundle status information on a set of
 bundles.
 
-Compressed Reporting Extension Block (CREB): A BPv7 extension block which
-requests compressed reporting of bundle status.
+Compressed Reporting Extension Block (CREB): A BPv7 extension block
+which requests compressed reporting of bundle status.
 
 # Applicability {#applicability}
 
@@ -123,6 +124,25 @@ Using CBOR as defined by {{RFC8949}}, the block-type-specific data MUST
 be a definite-length CBOR byte string containing a definite-length array
 of one to five elements as defined below.
 
+The five forms differ in how the BSEID is established and where
+reporting signals are sent, as summarized in the following table:
+
+| Form | BSEID | CRS destination |
+| --- | --- | --- |
+| 1-Element | Implicit: bundle source node ID | -- |
+| 2-Element | Implicit: bundle source node ID | -- |
+| 3-Element | Implicit: bundle source node ID | Bundle source node ID |
+| 4-Element | Explicit: Item 4 | BSEID |
+| 5-Element | Explicit: Item 4 | Report-to EID (Item 5) |
+
+For the 1-, 2-, and 3-Element Forms, the BSEID is the bundle's asserted
+source node ID; a node inserting one of these forms MUST use a BSC that
+is qualified by exactly that EID, as specified in
+{{I-D.flentge-dtn-bundle-sequence-identification}}. As the null
+endpoint ID cannot qualify a BSC, these forms MUST NOT be used in
+anonymous bundles, i.e. bundles whose asserted source node ID is the
+null endpoint ID.
+
 ## 1-Element Form: Sequence Number Only {#sequence-only}
 
 For an array-length of 1, the array SHALL contain:
@@ -131,11 +151,11 @@ For an array-length of 1, the array SHALL contain:
 integer, as specified in
 {{I-D.flentge-dtn-bundle-sequence-identification}}.
 
-The block source AEID SHALL be implicitly given by the source node EID
-in the primary block of the bundle. Only the source node MAY use the
-1-Element Form. This form does not request creation of aggregate reports
-but can, for example, be used by a receiving node to detect gaps in
-bundle sequences or restore the order of bundles.
+The BSEID SHALL be implicitly given by the source node ID in the
+primary block of the bundle. Only the source node MAY use the 1-Element
+Form. This form does not request creation of aggregate reports but can,
+for example, be used by a receiving node to detect gaps in bundle
+sequences or restore the order of bundles.
 
 ## 2-Element Form: Sequence Number and Identification {#sequence-identification}
 
@@ -146,11 +166,11 @@ For an array-length of 2, the array SHALL contain:
 * Item 2 SHALL be a Bundle Sequence ID (BSID), a CBOR unsigned integer,
 as specified in {{I-D.flentge-dtn-bundle-sequence-identification}}.
 
-The block source AEID SHALL be implicitly given by the source node EID
-in the primary block of the bundle. Only the source node MAY use the
-2-Element Form. This form does not request creation of aggregate reports
-but can, for example, be used by a receiving node to detect gaps in
-bundle sequences or restore the order of bundles.
+The BSEID SHALL be implicitly given by the source node ID in the
+primary block of the bundle. Only the source node MAY use the 2-Element
+Form. This form does not request creation of aggregate reports but can,
+for example, be used by a receiving node to detect gaps in bundle
+sequences or restore the order of bundles.
 
 ## 3-Element Form: Reporting-Request with implicit source {#reporting-request}
 
@@ -172,26 +192,27 @@ For an array-length of 3, the array SHALL contain:
 
 Custody-related reporting is for informational purposes only and should
 not be confused with custody signals that trigger the behavior defined
-in Custody Procedures {{I-D.flentge-dtn-bpv7-custody-transfer}}.
-The intention is to enable the reporting of custody-related behavior to
-a report-to node that is different from the current custodian, which is
+in Custody Procedures {{I-D.flentge-dtn-bpv7-custody-transfer}}. The
+intention is to enable the reporting of custody-related behavior to a
+report-to node that is different from the current custodian, which is
 the receiver of all custody signals.
 
-Only the bundle source MAY use the 3-Element Form. The block source AEID
-and report destination SHALL be implicitly given by the source node EID
-in the primary block of the bundle and MUST identify an administrative
-endpoint capable of receiving the CRS.
+Only the bundle source MAY use the 3-Element Form. The BSEID and report
+destination SHALL be implicitly given by the source node ID in the
+primary block of the bundle and MUST identify an administrative endpoint
+capable of receiving the CRS.
 
-## 4-Element Form: Reporting-Request with explicit block source {#reporting-request-source}
+## 4-Element Form: Reporting-Request with explicit sequence source EID {#reporting-request-source}
 
 For an array-length of 4, the array SHALL contain:
 
 * Item 1 to Item 3 SHALL be as defined in {{reporting-request}}
 
-* Item 4 SHALL be the block source AEID of the node which inserted the
-  CREB, a CBOR encoded endpoint ID as specified in
+* Item 4 SHALL be the BSEID of the node which inserted the CREB, a CBOR
+  encoded endpoint ID as specified in
   {{I-D.flentge-dtn-bundle-sequence-identification}}. CRSs are sent to
-  this AEID (see {{processing}}).
+  this BSEID which MUST identify an administrative endpoint of the
+  requesting node (see {{processing}}).
 
 ## 5-Element Form: Reporting-Request with explicit report-to EID {#reporting-request-report-to}
 
@@ -207,8 +228,9 @@ For an array-length of 5, the array SHALL contain:
 
 A node MUST treat a CREB as malformed if its array length is outside one
 through five, field types are invalid, reserved flag bits are set
-contrary to this specification, or the array form violates the source or
-EID constraints. It MUST apply the block processing control flags
+contrary to this specification, the array form violates the source or
+EID constraints, or the bundle is anonymous and the array form relies on
+an implicit BSEID. It MUST apply the block processing control flags
 according to BPv7 and MUST NOT generate reports from malformed request
 data.
 
@@ -240,24 +262,24 @@ following key/value pairs:
 * Bundle Sequence Collections as specified in
 {{I-D.flentge-dtn-bundle-sequence-identification}} as values.
 
-> A sequence in a CRS MUST include its block source AEID only when the
-> report-to EID differs from the administrative endpoint of the node
-> that inserted the CREB, namely the 5-Element Form. For the 3- and
-> 4-Element Forms, the CRS receiver is the block source and that AEID is
-> implicit.
+> A sequence in a CRS MUST include its BSEID only when the report-to EID
+> differs from the administrative endpoint of the node that inserted the
+> CREB, namely in the 5-Element Form. For the 3- and 4-Element Forms,
+> the CRS contains the BSEID implicitly as destination EID in the
+> bundle's primary block.
 
 # Reporting Procedures {#processing}
 
 Reception of a valid 3-, 4-, or 5-Element CREB MUST cause a supporting
 node to retain the information needed to report each requested event
 that occurs. The retained information includes CRS event code, BSN,
-BSID, source Node ID, destination EID, Block Source EID and report-to
-EID as available and required.
+BSID, source Node ID, destination EID, BSEID and report-to EID as
+available and required.
 
 The CRS destination MUST be the bundle's source node ID for a 3-Element
-CREB, the block source AEID for a 4-Element CREB, and the report-to EID
-for a 5-Element CREB. A node SHALL generate and transmit CRSs from
-stored disposition information to the CRS destination according to
+CREB, the BSEID for a 4-Element CREB, and the report-to EID for a
+5-Element CREB. A node SHALL generate and transmit CRSs from stored
+disposition information to the CRS destination according to
 configuration or external events. CRS generation and transmission MAY be
 based on:
 
@@ -270,8 +292,8 @@ based on:
   send CRS.
 
 Once a CRS for a specific bundle has been transmitted, no other
-reporting signal for this bundle SHOULD be generated with the same
-event code.
+reporting signal for this bundle SHOULD be generated with the same event
+code.
 
 # End-to-End Use {#end-to-end-use}
 
@@ -310,14 +332,14 @@ maximum.
 
 The use of CRSs for delivery or deletion of bundles allows for
 end-to-end accounting of bundles towards the bundle source node (using
-{{reporting-request}}), the block source AEID (using
-{{reporting-request-source}}), or a different report-to EID (using
-{{reporting-request-report-to}}). For delivery reporting, only the
-destination node must support CRS. For deletion accounting, both the
-destination and deleting nodes must support CRS. If the deleting node
-does not support CRS, failed delivery can still be inferred from a
-missing delivery report. However, cases where the reporting signal is
-lost may result in wrongly assumed delivery failure.
+{{reporting-request}}), the BSEID (using {{reporting-request-source}}),
+or a different report-to EID (using {{reporting-request-report-to}}).
+For delivery reporting, only the destination node must support CRS. For
+deletion accounting, both the destination and deleting nodes must
+support CRS. If the deleting node does not support CRS, failed delivery
+can still be inferred from a missing delivery report. However, cases
+where the reporting signal is lost may result in wrongly assumed
+delivery failure.
 
 ## Reliability
 
@@ -326,9 +348,8 @@ reliability can be provided by re-forwarding a bundle when an expected
 delivery report has not been received or the bundle has been reported as
 deleted. Re-forwarding a bundle again over the full end-to-end path is
 usually inefficient, so this mechanism may be combined with Custody
-Transfer as specified in
-{{I-D.flentge-dtn-bpv7-custody-transfer}}. In this way,
-re-forwarding will typically happen between custodians with
+Transfer as specified in {{I-D.flentge-dtn-bpv7-custody-transfer}}. In
+this way, re-forwarding will typically happen between custodians with
 re-forwarding from the source required only if Custody Transfer fails.
 
 # Fragmentation {#fragmentation}
@@ -350,7 +371,7 @@ creb-data = [
   seq-num: uint,
   ? seq-id: uint,
   ? status-request-flags: uint,
-  ? blk-source: eid,
+  ? seq-source: eid,
   ? report-to-eid: eid
 ]
 

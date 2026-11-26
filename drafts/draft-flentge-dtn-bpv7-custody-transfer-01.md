@@ -1,7 +1,7 @@
 ---
 title: "Custody Transfer for Bundle Protocol Version 7"
 abbrev: "BPv7 Custody Transfer"
-docname: draft-flentge-dtn-bpv7-custody-transfer-00
+docname: draft-flentge-dtn-bpv7-custody-transfer-01
 category: std
 submissiontype: IETF
 consensus: true
@@ -35,9 +35,9 @@ normative:
         ins: F. Flentge
         name: Felix Flentge
         org: European Space Agency
-    date: 2026-10-06
+    date: 2026-11-26
     seriesinfo:
-      Internet-Draft: "draft-flentge-dtn-bundle-sequence-identification-00"
+      Internet-Draft: "draft-flentge-dtn-bundle-sequence-identification-01"
 
 informative:
   RFC7942:
@@ -80,9 +80,12 @@ This document depends on the sequence-identification framework in
 
 {::boilerplate BCP14}
 
-Block Source Administrative Endpoint ID (AEID) : An endpoint ID of the
-administrative element of the BP agent that assigns a Bundle Sequence
-Number and inserts the corresponding Custody Transfer Extension Block.
+Bundle Sequence Endpoint ID (BSEID) : An endpoint ID of a singleton
+endpoint in which the bundle node that assigns a Bundle Sequence Number
+is registered. Because a Custody Transfer Extension Block is inserted by
+the administrative element and custody signals are administrative
+records, the BSEID for custody transfer is always an EID of the bundle
+node's administrative endpoint.
 
 Compressed Custody Signal (CCS): An administrative record sent to the
 current custodian of a bundle to indicate acceptance or rejection of
@@ -122,17 +125,18 @@ support can reduce efficiency or prevent transfer of custody.
 
 A node requests custody by inserting a CTEB. A downstream node accepts
 or rejects custody and reports the disposition in a CCS addressed to the
-block source AEID. An accepting custodian retains the bundle and, unless
-reliable delivery to the destination is otherwise assured, requests
-custody from a downstream node. The current custodian releases its
-custody state only after an accepting CCS or bundle expiration.
+BSEID, an EID of the administrative endpoint of the current custodian.
+An accepting custodian retains the bundle and, unless reliable delivery to the
+destination is otherwise assured, requests custody from a downstream
+node. The current custodian releases its custody state only after an
+accepting CCS or bundle expiration.
 
 # Custody Transfer Extension Block (CTEB) {#cteb}
 
 Custody Transfer is requested by adding a Custody Transfer Extension
 Block (CTEB). The CTEB MUST use the BPv7 canonical block format
-according to {{RFC9171}}. Block Type 13 as assigned by IANA for the
-CTEB MUST be used. A bundle MUST NOT contain more than one CTEB.
+according to {{RFC9171}}. Block Type 13 as assigned by IANA for the CTEB
+MUST be used. A bundle MUST NOT contain more than one CTEB.
 
 Using CBOR as defined by {{RFC8949}}, the block-type-specific data MUST
 be a definite-length CBOR byte string containing a definite-length CBOR
@@ -144,8 +148,9 @@ unsigned integer, as specified in
 * The second item SHALL be a Bundle Sequence ID (BSID), a CBOR unsigned
 integer, as specified in
 {{I-D.flentge-dtn-bundle-sequence-identification}}.
-* The third item SHALL be the block source AEID, a CBOR encoded endpoint
-ID, as specified in {{I-D.flentge-dtn-bundle-sequence-identification}}.
+* The third item SHALL be the BSEID of the inserting node, an EID of its
+administrative endpoint, a CBOR encoded endpoint ID, as specified in
+{{I-D.flentge-dtn-bundle-sequence-identification}}.
 
 The BSID '0' SHALL be used to indicate that the BSN is qualified by the
 destination EID in the primary header.
@@ -181,10 +186,9 @@ additional information for rejection.
 * Bundle Sequence Collections as specified in
 {{I-D.flentge-dtn-bundle-sequence-identification}} as values.
 
-Bundle sequences in a CCS MUST NOT contain block source AEIDs. The CCS
-destination is the block source AEID from the CTEB which will be the
-destination EID in the primary block of the bundle, making that AEID
-implicit.
+Bundle sequences in a CCS MUST NOT contain a BSEID. The CCS destination is
+the BSEID from the CTEB which will be the destination EID in the primary
+block of the bundle, making that BSEID implicit.
 
 # Custody Procedures {#procedures}
 
@@ -207,11 +211,10 @@ accepting custody.
 
 On acceptance, a node MUST retain the information required to generate
 an acceptance CCS and MUST remove the received CTEB. Unless onward
-delivery to the bundle destination or a next custodian is reliably
-assured, the bundle agent MUST add a new CTEB using an EID in which its
-administrative element is registered in as block source AEID before
-forwarding and MUST retain the bundle until it receives an accepting CCS
-or the bundle expires.
+delivery to the bundle destination is reliably assured, the bundle agent
+MUST add a new CTEB using an EID of its administrative endpoint as the
+BSEID before forwarding and MUST retain the bundle until
+it receives an accepting CCS or the bundle expires.
 
 ## Rejection {#rejection}
 
@@ -280,7 +283,7 @@ defined by {{RFC9171}}.
 ;CTEB
 $extension-block /= extension-block-use<13, embedded-cbor<cteb-data>>
 
-cteb-data = [seq-num: uint, seq-id: uint, blk-source: eid]
+cteb-data = [seq-num: uint, seq-id: uint, seq-source: eid]
 
 ;CCS
 $admin-record /= [13, custody-signal-content]

@@ -1,7 +1,7 @@
 ---
 title: "Bundle Sequence Identification for Bundle Protocol Version 7"
 abbrev: "Bundle Sequence Identification"
-docname: draft-flentge-dtn-bundle-sequence-identification-00
+docname: draft-flentge-dtn-bundle-sequence-identification-01
 category: std
 submissiontype: IETF
 consensus: true
@@ -29,6 +29,7 @@ normative:
   RFC8610:
   RFC8949:
   RFC9171:
+  RFC9758:
 
 informative:
   RFC7942:
@@ -73,9 +74,9 @@ record.
 
 {::boilerplate BCP14}
 
-Block Source Administrative Endpoint ID (AEID) : An endpoint ID of the
-administrative element of the BP agent that assigns a Bundle Sequence
-Number and inserts the corresponding extension block.
+Bundle Sequence Endpoint ID (BSEID) : An endpoint ID of a singleton
+endpoint in which the bundle node that assigns a Bundle Sequence Number
+is registered.
 
 Bundle Sequence Counter (BSC) : A counter that supplies Bundle Sequence
 Numbers for one protocol function and one sequence-identification
@@ -107,45 +108,71 @@ a configured maximum value of 2^8, 2^16, 2^32, or 2^64. The maximum MUST
 be large enough that a BSN is not reused while a bundle or
 administrative record containing the earlier value can remain relevant.
 
-A node MAY maintain multiple BSCs. Each BSC MUST be qualified either by
-a positive Bundle Sequence ID (BSID) or by a destination endpoint ID
-(EID), i.e. an EID used as a destination in a bundle's primary header.
-The use of a destination EID to qualify a BSC SHALL be indicated by BSID
-'0' whenever required. BSC SHALL be further qualified by an
-Administrative Endpoint ID (AEID) of the Bundle Agent maintaining the
-counter. An administrative element may be registered under multiple
-AEIDs. Each AEID identifies a distinct BSC context. In addition,
-separate protocol functions, such as custody transfer or compressed
-bundle status reporting, MUST use separate BSCs.
+A node MAY maintain multiple BSCs. Each BSC SHALL be qualified by a
+Bundle Sequence Endpoint ID (BSEID). The BSEID MUST be an EID of a
+singleton endpoint in which the bundle node maintaining the BSC is
+registered. In many cases, this might be an EID of the bundle node's
+administrative endpoint, but any EID of a singleton endpoint in which
+the node is registered MAY be used to qualify a BSC. This allows, for
+example, separate counters per application service: according to
+{{RFC9758}}, every 'ipn' EID identifies a singleton endpoint, so each
+service number of a node can provide its own counter domain. BSC
+qualification is per EID, not per endpoint or node: a receiver cannot
+determine whether different EIDs identify the same endpoint or node, so
+each EID MUST be treated as qualifying a distinct BSC. In particular,
+EIDs in different URI schemes, or different EIDs in the same scheme,
+always qualify different BSCs. In addition, each BSC MUST be qualified
+either by a positive Bundle Sequence ID (BSID) or by a destination
+endpoint ID (EID), i.e. an EID used as a destination in a bundle's
+primary header. The use of a destination EID to qualify a BSC SHALL be
+indicated by BSID '0' whenever required. In addition, separate protocol
+functions, such as custody transfer or compressed bundle status
+reporting, MUST use separate BSCs.
 
 As a result, each Bundle Sequence Counter (BSC) and the Bundle Sequence
 Numbers (BSNs) it provides are uniquely identified by one of the
 following:
 
-1. A Block Source Administrative Endpoint ID (AEID) together with a
-   positive Bundle Sequence ID (BSID).
+1. A Bundle Sequence Endpoint ID (BSEID) together with a positive Bundle
+   Sequence ID (BSID).
 
-2. A Block Source Administrative Endpoint ID (AEID) together with an
-   endpoint ID (EID) when BSID is zero.
+2. A Bundle Sequence Endpoint ID (BSEID) together with a destination
+   endpoint ID (EID) when the BSID is zero.
 
 Within one consuming protocol function and during the relevant bundle
-lifetime, sequence information identifies a bundle by the block source
-AEID, the BSN, and either the destination EID when BSID is zero or the
+lifetime, sequence information identifies a bundle by the BSEID, the
+BSN, and either the destination EID when BSID is zero or the
 positive BSID when BSID is non-zero. Sequence identification does not
 replace the BPv7 bundle identity defined by {{RFC9171}}.
 
 Whenever a BSN is used in an extension block, the full identification of
-that BSN MUST be available to any processing bundle node by only
-processing the bundle. This MAY be achieved by providing the AEID and
-BSID or endpoint ID within the extension block. AEID MAY also be
-provided implicitly by the bundle source node ID in the primary block if
-it is an administrative endpoint ID. A qualifying endpoint ID MAY be the
-destination endpoint ID in the primary block.
+that BSN, i.e. the BSEID, the BSN itself, and the qualifying positive
+BSID or destination EID, MUST be available to any processing bundle node
+by only processing the bundle. The components of this identification are
+carried in a bundle as follows:
+
+| Sequence identification | Extension block | Primary block |
+| --- | --- | --- |
+| BSN | Always carried | -- |
+| Positive BSID | Carried as a CBOR unsigned integer | -- |
+| Destination EID qualifying the BSC (BSID '0') | Never carried | Bundle destination EID |
+| BSEID | Carried when required by the consuming specification | Bundle source node ID, if the BSEID is identical to it |
+
+The BSEID may also be provided implicitly by the bundle's source node
+ID asserted in the primary block, provided the BSC was qualified by
+exactly that EID: because a bundle's source node ID may be any of the
+EIDs of the singleton endpoints in which the source node is registered,
+for example any 'ipn' EID of the node according to Section 5.3 of
+{{RFC9758}}, a node providing the BSEID implicitly MUST use a BSC that
+is qualified by the source node ID asserted in the primary block of the
+subject bundle. As the null endpoint ID is not an EID of a singleton
+endpoint, an implicit BSEID MUST NOT be used in anonymous bundles, i.e.
+bundles whose asserted source node ID is the null endpoint ID.
 
 Implementations SHOULD preserve BSC state across restart. If state
 cannot be preserved, an operator MUST prevent ambiguous reuse, for
-example by waiting until prior values cannot remain relevant, changing
-the block source AEID, or selecting a new positive BSID.
+example by waiting until prior values cannot remain relevant, using a
+different BSEID, or selecting a new positive BSID.
 
 # Bundle Sequences and Collections {#sequences}
 
@@ -154,13 +181,13 @@ sequences. Using CBOR as defined by {{RFC8949}}, a bundle sequence SHALL
 be a definite-length CBOR array of three or four items:
 
 * The first item SHALL either be a positive BSID as a CBOR unsigned
-  integer or an EID as a CBOR encoded endpoint ID.
+  integer or a destination EID as a CBOR encoded endpoint ID.
 * The second item SHALL be the first BSN as a CBOR unsigned integer.
 * The third item SHALL be the length of the sequence, a CBOR unsigned
   integer, or a range as defined below.
-* The optional fourth item is the block source AEID as a CBOR encoded
-  endpoint ID. A consuming specification MUST state whether the block
-  source AEID is present or implicit.
+* The optional fourth item is the BSEID as a CBOR encoded endpoint ID. A
+  consuming specification MUST state whether the BSEID is present or
+  implicit.
 
 A range SHALL be a definite-length CBOR array containing an odd number
 of CBOR unsigned integers. The values SHALL alternately specify included
@@ -177,19 +204,20 @@ subsequence, for example:
 A bundle sequence collection SHALL be a definite-length CBOR array
 containing zero or more bundle sequences. An empty collection is
 permitted. Sequences in a collection need not use the same identifier or
-block source AEID. A receiver MUST reject a sequence as malformed if an
-included or excluded length is zero, if a range has even length, if
-arithmetic overflows, or if the sequence does not meet the consuming
-specification's AEID rules.
+BSEID. A receiver MUST reject a sequence as malformed if an included or
+excluded length is zero, if a range has an even number of elements, if
+the sequence cannot be interpreted without ambiguity, for example
+because it extends beyond the maximum value of the qualifying Bundle
+Sequence Counter, or if the sequence does not conform to the BSEID rules
+of the consuming specification.
 
 # Fragmentation {#fragmentation}
 
 A bundle containing an extension block that uses this
 sequence-identification mechanism MUST NOT be fragmented. Extension
 blocks using this specification MUST NOT be added to a fragment and MUST
-NOT be processed in a fragment. Sources SHOULD set the Bundle Must Not be
-Fragmented flag. Convergence-layer segmentation is
-unaffected.
+NOT be processed in a fragment. Sources SHOULD set the Bundle Must Not
+be Fragmented flag. Convergence-layer segmentation is unaffected.
 
 # CDDL {#cddl}
 
@@ -205,7 +233,7 @@ seq = [
   seq-id-ref: (uint .gt 0) / eid,
   seq-start: seq-num,
   range: seq-range / (uint .gt 0),
-  ? blk-source: eid
+  ? seq-source: eid
 ]
 
 ;Bundle Sequence Range

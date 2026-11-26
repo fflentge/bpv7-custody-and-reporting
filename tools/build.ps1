@@ -17,9 +17,9 @@ $TxtDir = Join-Path $BuildDir "txt"
 $HtmlDir = Join-Path $BuildDir "html"
 
 $Drafts = @(
-    "draft-flentge-dtn-bundle-sequence-identification-00",
-    "draft-flentge-dtn-bpv7-custody-transfer-00",
-    "draft-flentge-dtn-compressed-status-reporting-00"
+    "draft-flentge-dtn-bundle-sequence-identification-01",
+    "draft-flentge-dtn-bpv7-custody-transfer-01",
+    "draft-flentge-dtn-compressed-status-reporting-01"
 )
 
 if ($Clean -and (Test-Path $BuildDir)) {

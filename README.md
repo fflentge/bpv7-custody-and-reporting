@@ -21,9 +21,9 @@ Track as Proposed Standards.
 The authoritative sources are the kramdown-rfc Markdown files in
 `drafts/`:
 
-- `drafts/draft-flentge-dtn-bundle-sequence-identification-00.md`
-- `drafts/draft-flentge-dtn-bpv7-custody-transfer-00.md`
-- `drafts/draft-flentge-dtn-compressed-status-reporting-00.md`
+- `drafts/draft-flentge-dtn-bundle-sequence-identification-01.md`
+- `drafts/draft-flentge-dtn-bpv7-custody-transfer-01.md`
+- `drafts/draft-flentge-dtn-compressed-status-reporting-01.md`
 
 RFCXML, text, and HTML files are generated artifacts produced from the
 Markdown sources and should not be edited directly.
@@ -38,9 +38,9 @@ Markdown sources and should not be edited directly.
 ├── issues.md
 │
 ├── drafts/
-│   ├── draft-flentge-dtn-bundle-sequence-identification-00.md
-│   ├── draft-flentge-dtn-bpv7-custody-transfer-00.md
-│   └── draft-flentge-dtn-compressed-status-reporting-00.md
+│   ├── draft-flentge-dtn-bundle-sequence-identification-01.md
+│   ├── draft-flentge-dtn-bpv7-custody-transfer-01.md
+│   └── draft-flentge-dtn-compressed-status-reporting-01.md
 │
 ├── tools/
 │   └── build.ps1
@@ -126,9 +126,9 @@ traceability.md
 issues.md
 
 drafts/
-    draft-flentge-dtn-bundle-sequence-identification-00.md
-    draft-flentge-dtn-bpv7-custody-transfer-00.md
-    draft-flentge-dtn-compressed-status-reporting-00.md
+    draft-flentge-dtn-bundle-sequence-identification-01.md
+    draft-flentge-dtn-bpv7-custody-transfer-01.md
+    draft-flentge-dtn-compressed-status-reporting-01.md
 
 tools/
     build.ps1
