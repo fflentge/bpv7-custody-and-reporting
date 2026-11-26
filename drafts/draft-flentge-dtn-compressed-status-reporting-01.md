@@ -138,10 +138,10 @@ reporting signals are sent, as summarized in the following table:
 For the 1-, 2-, and 3-Element Forms, the BSEID is the bundle's asserted
 source node ID; a node inserting one of these forms MUST use a BSC that
 is qualified by exactly that EID, as specified in
-{{I-D.flentge-dtn-bundle-sequence-identification}}. As the null
-endpoint ID cannot qualify a BSC, these forms MUST NOT be used in
-anonymous bundles, i.e. bundles whose asserted source node ID is the
-null endpoint ID.
+{{I-D.flentge-dtn-bundle-sequence-identification}}. As the null endpoint
+ID cannot qualify a BSC, these forms MUST NOT be used in anonymous
+bundles, i.e. bundles whose asserted source node ID is the null endpoint
+ID.
 
 ## 1-Element Form: Sequence Number Only {#sequence-only}
 
@@ -151,11 +151,11 @@ For an array-length of 1, the array SHALL contain:
 integer, as specified in
 {{I-D.flentge-dtn-bundle-sequence-identification}}.
 
-The BSEID SHALL be implicitly given by the source node ID in the
-primary block of the bundle. Only the source node MAY use the 1-Element
-Form. This form does not request creation of aggregate reports but can,
-for example, be used by a receiving node to detect gaps in bundle
-sequences or restore the order of bundles.
+The BSEID SHALL be implicitly given by the source node ID in the primary
+block of the bundle. Only the source node MAY use the 1-Element Form.
+This form does not request creation of aggregate reports but can, for
+example, be used by a receiving node to detect gaps in bundle sequences
+or restore the order of bundles.
 
 ## 2-Element Form: Sequence Number and Identification {#sequence-identification}
 
@@ -166,11 +166,11 @@ For an array-length of 2, the array SHALL contain:
 * Item 2 SHALL be a Bundle Sequence ID (BSID), a CBOR unsigned integer,
 as specified in {{I-D.flentge-dtn-bundle-sequence-identification}}.
 
-The BSEID SHALL be implicitly given by the source node ID in the
-primary block of the bundle. Only the source node MAY use the 2-Element
-Form. This form does not request creation of aggregate reports but can,
-for example, be used by a receiving node to detect gaps in bundle
-sequences or restore the order of bundles.
+The BSEID SHALL be implicitly given by the source node ID in the primary
+block of the bundle. Only the source node MAY use the 2-Element Form.
+This form does not request creation of aggregate reports but can, for
+example, be used by a receiving node to detect gaps in bundle sequences
+or restore the order of bundles.
 
 ## 3-Element Form: Reporting-Request with implicit source {#reporting-request}
 

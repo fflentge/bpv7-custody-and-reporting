@@ -126,10 +126,10 @@ support can reduce efficiency or prevent transfer of custody.
 A node requests custody by inserting a CTEB. A downstream node accepts
 or rejects custody and reports the disposition in a CCS addressed to the
 BSEID, an EID of the administrative endpoint of the current custodian.
-An accepting custodian retains the bundle and, unless reliable delivery to the
-destination is otherwise assured, requests custody from a downstream
-node. The current custodian releases its custody state only after an
-accepting CCS or bundle expiration.
+An accepting custodian retains the bundle and, unless reliable delivery
+to the destination is otherwise assured, requests custody from a
+downstream node. The current custodian releases its custody state only
+after an accepting CCS or bundle expiration.
 
 # Custody Transfer Extension Block (CTEB) {#cteb}
 
@@ -186,9 +186,9 @@ additional information for rejection.
 * Bundle Sequence Collections as specified in
 {{I-D.flentge-dtn-bundle-sequence-identification}} as values.
 
-Bundle sequences in a CCS MUST NOT contain a BSEID. The CCS destination is
-the BSEID from the CTEB which will be the destination EID in the primary
-block of the bundle, making that BSEID implicit.
+Bundle sequences in a CCS MUST NOT contain a BSEID. The CCS destination
+is the BSEID from the CTEB which will be the destination EID in the
+primary block of the bundle, making that BSEID implicit.
 
 # Custody Procedures {#procedures}
 
@@ -213,8 +213,8 @@ On acceptance, a node MUST retain the information required to generate
 an acceptance CCS and MUST remove the received CTEB. Unless onward
 delivery to the bundle destination is reliably assured, the bundle agent
 MUST add a new CTEB using an EID of its administrative endpoint as the
-BSEID before forwarding and MUST retain the bundle until
-it receives an accepting CCS or the bundle expires.
+BSEID before forwarding and MUST retain the bundle until it receives an
+accepting CCS or the bundle expires.
 
 ## Rejection {#rejection}
 

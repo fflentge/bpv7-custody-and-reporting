@@ -141,9 +141,9 @@ following:
 
 Within one consuming protocol function and during the relevant bundle
 lifetime, sequence information identifies a bundle by the BSEID, the
-BSN, and either the destination EID when BSID is zero or the
-positive BSID when BSID is non-zero. Sequence identification does not
-replace the BPv7 bundle identity defined by {{RFC9171}}.
+BSN, and either the destination EID when BSID is zero or the positive
+BSID when BSID is non-zero. Sequence identification does not replace the
+BPv7 bundle identity defined by {{RFC9171}}.
 
 Whenever a BSN is used in an extension block, the full identification of
 that BSN, i.e. the BSEID, the BSN itself, and the qualifying positive
@@ -158,11 +158,11 @@ carried in a bundle as follows:
 | Destination EID qualifying the BSC (BSID '0') | Never carried | Bundle destination EID |
 | BSEID | Carried when required by the consuming specification | Bundle source node ID, if the BSEID is identical to it |
 
-The BSEID may also be provided implicitly by the bundle's source node
-ID asserted in the primary block, provided the BSC was qualified by
-exactly that EID: because a bundle's source node ID may be any of the
-EIDs of the singleton endpoints in which the source node is registered,
-for example any 'ipn' EID of the node according to Section 5.3 of
+The BSEID may also be provided implicitly by the bundle's source node ID
+asserted in the primary block, provided the BSC was qualified by exactly
+that EID: because a bundle's source node ID may be any of the EIDs of
+the singleton endpoints in which the source node is registered, for
+example any 'ipn' EID of the node according to Section 5.3 of
 {{RFC9758}}, a node providing the BSEID implicitly MUST use a BSC that
 is qualified by the source node ID asserted in the primary block of the
 subject bundle. As the null endpoint ID is not an EID of a singleton
